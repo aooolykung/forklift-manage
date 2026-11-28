@@ -176,6 +176,12 @@ export default function Edit() {
       return;
     }
 
+    if (submittedStart.getTime() - Date.now() > 8 * 60 * 60 * 1000) {
+      Swal.fire({ icon: 'warning', title: 'จองล่วงหน้าเกินกำหนด', text: 'ห้ามยืมล่วงหน้าเกิน 8 ชั่วโมง' }); return;
+    }
+    if (submittedEnd.getTime() - submittedStart.getTime() > 3 * 60 * 60 * 1000) {
+      Swal.fire({ icon: 'warning', title: 'ระยะเวลานานเกินกำหนด', text: 'ยืมรถได้ครั้งละไม่เกิน 3 ชั่วโมง' }); return;
+    }
     Swal.fire({
       title: 'กำลังบันทึกการแก้ไข...',
       allowOutsideClick: false,
@@ -213,6 +219,18 @@ export default function Edit() {
         confirmButtonColor: '#dc3545'
       });
     }
+  };
+
+  const handleCancelBooking = async () => {
+    const confirm = await Swal.fire({ title: 'ยกเลิกรายการนี้?', text: 'ช่วงเวลาจะถูกปลดล็อคให้ผู้อื่นจองได้', icon: 'warning', showCancelButton: true, confirmButtonText: 'ยืนยันยกเลิก', cancelButtonText: 'กลับ' });
+    if (!confirm.isConfirmed) return;
+    try {
+      const response = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cancel_booking', bookingId }) });
+      const result = await response.json();
+      if (result.status !== 'success') throw new Error(result.message || 'ยกเลิกไม่สำเร็จ');
+      await Swal.fire({ icon: 'success', title: 'ยกเลิกรายการแล้ว' });
+      navigate('/');
+    } catch (error) { Swal.fire({ icon: 'error', title: 'ยกเลิกไม่สำเร็จ', text: error.message }); }
   };
 
   const inputStyle = { width: '100%', padding: '12px', marginTop: '5px', borderRadius: '5px', border: '1px solid #ccc', boxSizing: 'border-box', minHeight: '46px', fontSize: '16px' };
@@ -336,7 +354,10 @@ export default function Edit() {
           style={{ ...inputStyle, backgroundColor: '#e9ecef', color: '#666', cursor: 'not-allowed' }}
         />
 
-        <button type="submit" style={{ width: '100%', marginTop: '28px', padding: '13px', border: 0, borderRadius: '6px', background: '#007bff', color: '#fff', cursor: 'pointer', fontSize: '17px', fontWeight: 'bold' }}>
+        <button type="button" onClick={handleCancelBooking} style={{ width: '100%', marginTop: '18px', padding: '13px', border: 0, borderRadius: '6px', background: '#dc3545', color: '#fff', cursor: 'pointer', fontSize: '17px', fontWeight: 'bold' }}>
+          ยกเลิกรายการ
+        </button>
+        <button type="submit" style={{ width: '100%', marginTop: '10px', padding: '13px', border: 0, borderRadius: '6px', background: '#007bff', color: '#fff', cursor: 'pointer', fontSize: '17px', fontWeight: 'bold' }}>
           💾 บันทึกการแก้ไข
         </button>
       </form>
