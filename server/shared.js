@@ -129,5 +129,6 @@ export async function storage(payload, background = null) {
 
 export function fail(res, error) {
   console.error('api_error', error.message);
-  return res.status(500).json({ status: 'error', message: 'ระบบไม่พร้อมใช้งาน กรุณาตรวจสอบการตั้งค่าและ logs' });
+  const validationError = ['ช่วงเวลานี้มีรายการยืมอยู่แล้ว กรุณาเลือกช่วงเวลาอื่น', 'ห้ามจองล่วงหน้าเกิน 8 ชั่วโมง', 'ยืมรถได้ครั้งละไม่เกิน 3 ชั่วโมง', 'ช่วงเวลาไม่ถูกต้อง'].includes(error.message);
+  return res.status(validationError ? 400 : 500).json({ status: 'error', message: validationError ? error.message : 'ระบบไม่พร้อมใช้งาน กรุณาตรวจสอบการตั้งค่าและ logs' });
 }
