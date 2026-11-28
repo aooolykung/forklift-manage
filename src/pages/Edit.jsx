@@ -224,6 +224,14 @@ export default function Edit() {
   const handleCancelBooking = async () => {
     const confirm = await Swal.fire({ title: 'ยกเลิกรายการนี้?', text: 'ช่วงเวลาจะถูกปลดล็อคให้ผู้อื่นจองได้', icon: 'warning', showCancelButton: true, confirmButtonText: 'ยืนยันยกเลิก', cancelButtonText: 'กลับ' });
     if (!confirm.isConfirmed) return;
+    Swal.fire({
+      title: 'กำลังยกเลิกรายการ...',
+      html: 'กรุณารอสักครู่ ระบบกำลังรอการยืนยันจาก Server',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => Swal.showLoading()
+    });
     try {
       const response = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cancel_booking', bookingId }) });
       const result = await response.json();

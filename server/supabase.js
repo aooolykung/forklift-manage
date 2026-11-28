@@ -130,9 +130,9 @@ export async function getBooking(bookingId) {
   return toBooking(rows[0]);
 }
 
-export async function getLatestBookings(limit = 5) {
-  const safeLimit = Math.min(Math.max(Number(limit) || 5, 1), 50);
-  const rows = await request(`?select=*&order=is_returned.asc,start_datetime.desc&limit=${safeLimit}`);
+export async function getLatestBookings(limit = 10) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 10);
+  const rows = await request(`?select=*&order=created_at.desc,booking_id.desc&limit=${safeLimit}`);
   return rows.map(toBooking);
 }
 

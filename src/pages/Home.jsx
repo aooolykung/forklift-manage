@@ -39,7 +39,7 @@ const fetchData = async () => {
         status: item.status
       }));
 
-      setBookings(formattedData.slice(0, 5));
+      setBookings(formattedData.slice(0, 10));
     }
   } catch (error) {
     console.error("Error fetching data", error);
