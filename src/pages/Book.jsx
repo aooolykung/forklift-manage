@@ -169,6 +169,12 @@ export default function Book() {
     }
 
     // Popup โหลดข้อมูลระหว่างรอ
+    if (submittedStart.getTime() - Date.now() > 8 * 60 * 60 * 1000) {
+      Swal.fire({ icon: 'warning', title: 'จองล่วงหน้าเกินกำหนด', text: 'ห้ามยืมล่วงหน้าเกิน 8 ชั่วโมง' }); return;
+    }
+    if (submittedEnd.getTime() - submittedStart.getTime() > 3 * 60 * 60 * 1000) {
+      Swal.fire({ icon: 'warning', title: 'ระยะเวลานานเกินกำหนด', text: 'ยืมรถได้ครั้งละไม่เกิน 3 ชั่วโมง' }); return;
+    }
     Swal.fire({
       title: 'กำลังบันทึกข้อมูล...',
       html: 'กรุณารอสักครู่ ระบบกำลังสื่อสารกับฐานข้อมูล',

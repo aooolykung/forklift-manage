@@ -1,4 +1,5 @@
 const DEFAULT_TABLE = 'forklift_bookings';
+const CANCELLED_STATUS = 'CANCELLED';
 const PENDING_STATUS = 'รออนุมัติ';
 const RETURNED_STATUS = 'คืนรถแล้ว';
 
@@ -98,6 +99,7 @@ function byBookingId(bookingId) {
 }
 
 export async function createBooking(data) {
+  await assertBookingWindow(data);
   const rows = await request('?select=*', {
     method: 'POST',
     prefer: 'return=representation',
@@ -135,10 +137,26 @@ export async function getLatestBookings(limit = 5) {
 }
 
 export async function updateBooking(data) {
+  await assertBookingWindow(data, data.bookingId);
   const rows = await request(`${byBookingId(data.bookingId)}&select=*`, {
     method: 'PATCH', prefer: 'return=representation', body: writeRow(data),
   });
   return toBooking(rows[0]);
+}
+
+export async function cancelBooking(bookingId) {
+  const rows = await request(`${byBookingId(bookingId)}&select=*`, { method: 'PATCH', prefer: 'return=representation', body: { status: CANCELLED_STATUS, is_returned: true, synced_at: new Date().toISOString() } });
+  return toBooking(rows[0]);
+}
+
+export async function assertBookingWindow(data, ignoreBookingId = '') {
+  const start = new Date(data.startDatetime).getTime();
+  const end = new Date(data.endDatetime).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) throw new Error('ช่วงเวลาไม่ถูกต้อง');
+  if (start - Date.now() > 8 * 60 * 60 * 1000) throw new Error('ห้ามจองล่วงหน้าเกิน 8 ชั่วโมง');
+  if (end - start > 3 * 60 * 60 * 1000) throw new Error('ยืมรถได้ครั้งละไม่เกิน 3 ชั่วโมง');
+  const rows = await request('?select=booking_id,start_datetime,end_datetime,is_returned,status&limit=1000');
+  if (rows.some(row => row.booking_id !== ignoreBookingId && !row.is_returned && row.status !== CANCELLED_STATUS && start < new Date(row.end_datetime).getTime() && end > new Date(row.start_datetime).getTime())) throw new Error('ช่วงเวลานี้มีรายการยืมอยู่แล้ว กรุณาเลือกช่วงเวลาอื่น');
 }
 
 export async function returnBooking(data) {

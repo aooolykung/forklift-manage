@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
-  createBooking, decideBooking, getBooking, getLatestBookings, importBooking, returnBooking, updateBooking,
+  cancelBooking, createBooking, decideBooking, getBooking, getLatestBookings, importBooking, returnBooking, updateBooking,
 } from './supabase.js';
 
 export function env(name) {
@@ -94,6 +94,11 @@ export async function storage(payload, background = null) {
     if (!booking) return { status: 'error', message: 'ไม่พบรายการจอง' };
     const sheets = await mirrorToSheets(payload);
     return success(booking, { storage: { primary: 'supabase', googleSheets: sheets } });
+  }
+  if (payload.action === 'cancel_booking') {
+    if (!await ensureBooking(payload.bookingId)) return { status: 'error', message: 'ไม่พบรายการจอง' };
+    const booking = await cancelBooking(payload.bookingId);
+    return booking ? success(booking) : { status: 'error', message: 'ไม่พบรายการจอง' };
   }
   if (['return', 'return_car'].includes(payload.action)) {
     if (!await ensureBooking(payload.bookingId)) return { status: 'error', message: 'ไม่พบรายการจอง' };

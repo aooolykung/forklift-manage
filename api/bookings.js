@@ -2,7 +2,7 @@ import { storage, fail } from '../server/shared.js';
 import { bookingNotifications, returnNotifications } from '../server/notifications.js';
 import { waitUntil } from '@vercel/functions';
 
-const actions = new Set(['book', 'book_car', 'return', 'return_car', 'get_booking', 'update_booking', 'get_all_bookings', 'get', 'getAll']);
+const actions = new Set(['book', 'book_car', 'return', 'return_car', 'get_booking', 'update_booking', 'cancel_booking', 'get_all_bookings', 'get', 'getAll']);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
