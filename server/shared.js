@@ -58,12 +58,12 @@ async function ensureBooking(bookingId) {
 }
 
 async function latestBookings() {
-  let bookings = await getLatestBookings(5);
+  let bookings = await getLatestBookings(10);
   if (bookings.length > 0) return bookings;
   try {
     const legacy = await sheetsRequest({ action: 'get' });
     await Promise.all((legacy.data || []).map(importBooking));
-    bookings = await getLatestBookings(5);
+    bookings = await getLatestBookings(10);
   } catch (error) {
     console.warn('legacy_bookings_import_failed', { message: error.message });
   }
