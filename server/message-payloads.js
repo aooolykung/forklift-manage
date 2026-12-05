@@ -16,6 +16,13 @@ function createDiscordBookingRequest(bookingData, approveUrl, rejectUrl) {
                      "**สิ้นสุด:** " + bookingData.endDatetime + "\n\n" +
                      "━━━━━━━━━━━━━━━━━━━━━━━━\n" +
                      "🟢 **[ อนุมัติ ](" + approveUrl + ")**      |      🔴 **[ ไม่อนุมัติ ](" + rejectUrl + ")**"
+    }],
+    "components": [{
+      "type": 1,
+      "components": [
+        { "type": 2, "style": 5, "label": "อนุมัติ", "url": approveUrl },
+        { "type": 2, "style": 5, "label": "ไม่อนุมัติ", "url": rejectUrl }
+      ]
     }]
   };
 

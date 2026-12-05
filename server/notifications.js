@@ -10,6 +10,23 @@ export async function send(entries) {
   return Promise.all(entries.map(async ([target, create]) => {
     try {
       const request = create();
+      if (target === 'discord' && envOptional('DISCORD_BOT_URL')) {
+        try {
+          const health = await fetch(`${envOptional('DISCORD_BOT_URL').replace(/\/$/, '')}/health`, { signal: AbortSignal.timeout(2500) });
+          if (health.ok) {
+            const botResponse = await fetch(`${envOptional('DISCORD_BOT_URL').replace(/\/$/, '')}/send`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${env('DISCORD_BOT_API_TOKEN')}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ payload: JSON.parse(request.payload) }),
+              signal: AbortSignal.timeout(8000),
+            });
+            if (botResponse.ok) return { target, success: true, channel: 'bot', statusCode: botResponse.status };
+            console.error('discord_bot_rejected', { statusCode: botResponse.status, body: await botResponse.text() });
+          }
+        } catch (error) {
+          console.warn('discord_bot_unavailable', { message: error.message });
+        }
+      }
       const response = await fetch(request.url, {
         method: 'POST', headers: { ...request.headers, 'Content-Type': 'application/json' },
         body: request.payload, signal: AbortSignal.timeout(10000),
@@ -22,6 +39,10 @@ export async function send(entries) {
       return { target, success: false };
     }
   }));
+}
+
+function envOptional(name) {
+  return process.env[name]?.trim() || '';
 }
 
 export async function bookingNotifications(data) {

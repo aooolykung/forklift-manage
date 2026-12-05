@@ -16,6 +16,9 @@ dist-ssr
 .env.example
 .vercel
 
+# Discord bot runs separately on the Ubuntu server
+/discord-bot/
+
 # Local reports and exports
 message_overview_*.csv
 
